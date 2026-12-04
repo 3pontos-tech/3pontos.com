@@ -78,7 +78,7 @@
   </nav>
   <div class="menu__foot">
     <a href="mailto:contato@3pontos.com">contato@3pontos.com</a>
-    <a href="tel:+5511981230123">+55 11 98123-0123</a>
+    <a href="tel:+5511989515825">+55 11 98951-5825</a>
   </div>
 </div>
 
@@ -433,7 +433,7 @@
       </p>
       <ul class="contact__meta" data-stagger data-rise data-delay="3">
         <li><i>E-mail</i><a href="mailto:contato@3pontos.com">contato@3pontos.com</a></li>
-        <li><i>Telefone</i><a href="tel:+5511981230123">+55 11 98123-0123</a></li>
+        <li><i>Telefone</i><a href="tel:+5511989515825">+55 11 98951-5825</a></li>
         <li><i>Endereço</i><span>Rua Gomes de Carvalho, 1629, Vila Olímpia, São Paulo/SP</span></li>
       </ul>
     </div>
@@ -581,13 +581,13 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8.2 10.4v5.4M8.2 7.9v.02M11.6 15.8v-5.4M11.6 12.9c0-1.6 1-2.6 2.3-2.6s2 .9 2 2.4v3.1"/></svg>
           <span>LinkedIn</span>
         </a>
-        <a class="foot__tel" href="tel:+5511981230123">
+        <a class="foot__tel" href="tel:+5511989515825">
           <svg class="foot__flag" viewBox="0 0 28 20" aria-hidden="true">
             <rect width="28" height="20" rx="2.5" fill="#009B3A"/>
             <path d="M14 2.6L25.4 10 14 17.4 2.6 10z" fill="#FEDF00"/>
             <circle cx="14" cy="10" r="4.1" fill="#002776"/>
           </svg>
-          <span>+55 11 98123-0123</span>
+          <span>+55 11 98951-5825</span>
         </a>
       </div>
 
