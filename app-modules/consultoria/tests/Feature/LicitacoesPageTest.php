@@ -120,7 +120,7 @@ it('ships the contact form with consent, honeypot and the public sector origin',
         ->toContain('name="site" type="text" tabindex="-1" autocomplete="off"')
         ->toContain('<option selected>Setor público</option>')
         ->toContain('mailto:contato@3pontos.com')
-        ->toContain('tel:+5511981230123');
+        ->toContain('tel:+5511989515825');
 
     preg_match_all('/data-origem="(Setor público · [^"]+)"/', $html, $matches);
 
