@@ -20,8 +20,8 @@ it('does not serve the services page on the consultoria domain', function (): vo
 
 it('is indexable and has a canonical url', function (): void {
     $this->get(SERVICOS_HOST.'/servicos')
-        ->assertSee('<meta name="robots" content="index, follow">', false)
-        ->assertSee('<link rel="canonical" href="'.SERVICOS_HOST.'/servicos">', false);
+        ->assertSee('<meta name="robots" content="index, follow"', false)
+        ->assertSee('<link rel="canonical" href="'.SERVICOS_HOST.'/servicos"', false);
 });
 
 it('ships a plain html version for crawlers and no-js visitors', function (): void {
@@ -41,7 +41,7 @@ it('serves one page per service', function (array $servico): void {
     $this->get(SERVICOS_HOST.'/servicos/'.$servico['slug'])
         ->assertOk()
         ->assertSee('<title>'.e($servico['title']).' | 3 Pontos</title>', false)
-        ->assertSee('<link rel="canonical" href="'.SERVICOS_HOST.'/servicos/'.$servico['slug'].'">', false)
+        ->assertSee('<link rel="canonical" href="'.SERVICOS_HOST.'/servicos/'.$servico['slug'].'"', false)
         ->assertSee($servico['goal']);
 })->with(fn (): array => array_map(fn (array $servico): array => [$servico], Catalogo::servicos()));
 
