@@ -4,6 +4,8 @@
         @include('services::partials.head')
     </head>
     <body>
+        <x-services::navbar />
+
         {{-- js/main.js mounts the page here, over the plain HTML version. --}}
         <div id="root">
             @include('services::partials.fallback')

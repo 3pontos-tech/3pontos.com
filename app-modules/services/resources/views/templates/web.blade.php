@@ -5,8 +5,6 @@
 <div style="min-height: 100vh; background: linear-gradient(180deg, #09090a 0%, #1b1b1c 40%, #2c2c2d 75%, #353536 100%); color: #fdfdfd; font-family: var(--f-b)">
 <div class="prog" aria-hidden="true"></div>
 
-@include('services::templates.web.header')
-
 <sc-if value="@{{ isHome }}">
 <main>
 @include('services::templates.web.home.hero')

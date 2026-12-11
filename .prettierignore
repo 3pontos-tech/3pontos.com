@@ -11,4 +11,4 @@ storage/
 # markup ported from prototypes: prettier would reformat the HTML and change how it renders
 app-modules/consultoria/resources/views/
 app-modules/services/resources/views/templates/
-app-modules/services/resources/views/components/
+app-modules/services/resources/views/components/split-heading.blade.php

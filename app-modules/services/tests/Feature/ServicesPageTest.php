@@ -130,3 +130,22 @@ it('links the main home navbar to the services page', function (): void {
 
     expect($items->first(fn ($item): bool => $item->getLabel() === 'Serviços')?->getUrl())->toBe('/servicos');
 });
+
+it('uses the main site navbar, with the services link as the current page', function (string $path): void {
+    $html = (string) $this->get(MAIN_HOST.$path)->assertOk()->getContent();
+
+    preg_match_all('#class="site-navbar__link"[^>]*>\s*<span>([^<]+)</span>#', $html, $links);
+    preg_match_all('#<a\s+href="([^"]+)"\s+class="site-navbar__link"\s+aria-current="page"#', $html, $current);
+
+    $labels = collect(Filament::getPanel('guest')->getNavigationItems())
+        ->map(fn ($item): string => e($item->getLabel()))
+        ->values()
+        ->all();
+
+    expect($html)
+        ->toContain('<header class="site-navbar">')
+        ->toContain('href="/#hero"')
+        ->toContain('href="https://github.com/3pontos-tech"')
+        ->and(array_values(array_unique($links[1])))->toBe($labels)
+        ->and(array_values(array_unique($current[1])))->toBe(['/servicos']);
+})->with(['/servicos', '/servicos/ponte']);

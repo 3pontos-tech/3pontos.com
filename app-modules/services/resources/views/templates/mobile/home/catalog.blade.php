@@ -1,4 +1,4 @@
-{{-- Services by area: the chips stick below the header and filter the list to one area --}}
+{{-- Services by area: the chips stick below the navbar and filter the list to one area --}}
 <section id="servicos" style="position: relative; padding: 88px 0 48px">
 <div class="fbg" aria-hidden="true"></div>
 <div class="px shd rv" style="position: relative; margin-bottom: 18px">

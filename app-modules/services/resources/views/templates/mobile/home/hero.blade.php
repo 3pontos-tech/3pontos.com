@@ -1,5 +1,5 @@
 {{-- Hero: title, call to action and the carousel of area cards --}}
-<section style="position: relative; overflow: hidden; margin-top: -61px; padding: 112px 0 8px">
+<section style="position: relative; overflow: hidden; margin-top: calc(-1 * var(--navbar-height)); padding: 112px 0 8px">
 <div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(253,253,253,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(253,253,253,0.06) 1px, transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(90% 60% at 50% 20%, #000 0%, transparent 100%); mask-image: radial-gradient(90% 60% at 50% 20%, #000 0%, transparent 100%)"></div>
 <div class="blob" aria-hidden="true" style="width: 420px; height: 420px; left: -40px; top: -200px; background: radial-gradient(closest-side, rgba(253,253,253,0.12), transparent)"></div>
 <div class="px hpx" style="position: relative; display: flex; flex-direction: column; gap: 22px">

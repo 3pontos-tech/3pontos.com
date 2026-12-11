@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TresPontosTech\Services\Providers;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,6 +13,7 @@ class ServicesServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'services');
+        Blade::componentNamespace('TresPontosTech\\Services\\View\\Components', 'services');
 
         $routes = Route::middleware('web');
 

@@ -7,6 +7,7 @@ import {
     countLabel,
     createRevealer,
     includedItems,
+    navbarHeight,
     oncePerFrame,
     pad,
     prefersReducedMotion,
@@ -15,9 +16,6 @@ import {
 } from './shared.js';
 
 const REVEALED = ['.rv', '.rz', '.fbg', '.stg', '.bl', '.kl'];
-
-/** Height of the sticky header. */
-const HEADER_HEIGHT = 61;
 
 /** Distance between two cards of the hero carousel: card width plus gap. */
 const CAROUSEL_STRIDE = 284;
@@ -39,7 +37,6 @@ export class MobilePage extends Component {
             serviceIndex: route.serviceIndex,
             areaIndex: 0,
             carouselIndex: 0,
-            menuOpen: false,
             // set when going back to the list: the area and the service to bring into view
             returnTo: null,
         };
@@ -68,7 +65,7 @@ export class MobilePage extends Component {
     restoreFromHistory() {
         const { catalog, router } = this.props;
         const route = router.current();
-        const changes = { view: route.view, serviceIndex: route.serviceIndex, menuOpen: false };
+        const changes = { view: route.view, serviceIndex: route.serviceIndex };
 
         if (route.view === 'home' && this.state.view === 'detail') {
             changes.areaIndex = catalog.areaIndexOf(catalog.services[this.state.serviceIndex]);
@@ -85,7 +82,7 @@ export class MobilePage extends Component {
         const section = document.getElementById(id);
 
         if (section) {
-            scrollToY(topOf(section) + window.scrollY - HEADER_HEIGHT, smooth);
+            scrollToY(topOf(section) + window.scrollY - navbarHeight(), smooth);
         }
     }
 
@@ -113,7 +110,7 @@ export class MobilePage extends Component {
         }
 
         const listTop =
-            topOf(chips.parentElement.querySelector('#svl')) + window.scrollY - HEADER_HEIGHT - chips.offsetHeight;
+            topOf(chips.parentElement.querySelector('#svl')) + window.scrollY - navbarHeight() - chips.offsetHeight;
 
         if (onlyIfPast && window.scrollY < listTop) {
             return;
@@ -131,7 +128,6 @@ export class MobilePage extends Component {
         const max = scroller.scrollHeight - viewportHeight;
 
         root.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
-        root.toggleAttribute('data-x-sc', y > 8);
         root.style.setProperty('--hy', Math.min(y, 1000).toFixed(0));
 
         if (this.state.view !== 'home') {
@@ -158,7 +154,7 @@ export class MobilePage extends Component {
         const chips = document.getElementById('chips');
 
         if (chips) {
-            chips.toggleAttribute('data-x-st', topOf(chips) <= HEADER_HEIGHT + 0.5);
+            chips.toggleAttribute('data-x-st', topOf(chips) <= navbarHeight() + 0.5);
             root.style.setProperty('--cp2', ((this.state.areaIndex + 1) / this.props.catalog.areas.length).toFixed(3));
         }
 
@@ -166,10 +162,9 @@ export class MobilePage extends Component {
         const heroButton = document.getElementById('hcta');
         const contact = document.getElementById('contato');
         const showFloatingButton =
-            !this.state.menuOpen &&
             heroButton &&
             contact &&
-            topOf(heroButton) + heroButton.offsetHeight < HEADER_HEIGHT &&
+            topOf(heroButton) + heroButton.offsetHeight < navbarHeight() &&
             topOf(contact) > viewportHeight - 60;
 
         root.toggleAttribute('data-x-cta', !!showFloatingButton);
@@ -227,14 +222,6 @@ export class MobilePage extends Component {
                 requestAnimationFrame(() => this.sync());
             }
         }
-
-        if (previous.menuOpen !== state.menuOpen) {
-            document.documentElement.style.overflow = state.menuOpen ? 'hidden' : '';
-            requestAnimationFrame(() => {
-                document.querySelector(state.menuOpen ? '#menu .mx' : '.hd .mb')?.focus({ preventScroll: true });
-                this.sync();
-            });
-        }
     }
 
     /** Focuses the row of the service the reader came back from and flashes it. */
@@ -260,30 +247,13 @@ export class MobilePage extends Component {
         const { areas, services } = catalog;
         const state = this.state;
 
-        const openService = (serviceIndex) => this.setState({ view: 'detail', serviceIndex, menuOpen: false });
+        const openService = (serviceIndex) => this.setState({ view: 'detail', serviceIndex });
         const serviceItems = services.map((service, index) => ({
             ...service,
             serviceIndex: index,
             label: catalog.areaOf(service).shortName,
             open: () => openService(index),
         }));
-
-        // menu entries close the menu, then act on the next frame
-        const closeMenuThen = (action) => (event) => {
-            event?.preventDefault?.();
-            this.setState({ menuOpen: false });
-            requestAnimationFrame(() => action());
-        };
-        // actions on the list switch to it first when a service is open
-        const onList = (action) => () => {
-            if (this.state.view !== 'home') {
-                this.setState({ view: 'home' });
-                requestAnimationFrame(() => requestAnimationFrame(action));
-            } else {
-                action();
-            }
-        };
-        const goToContact = closeMenuThen(onList(() => this.scrollToSection('contato', true)));
 
         const areaCards = areas.map((area, index) => ({
             ...areaCard(area, catalog, () => this.showArea(index, { smooth: true })),
@@ -379,39 +349,13 @@ export class MobilePage extends Component {
 
             faq: withDelays(catalog.faq, 60),
 
-            scrollToTop: () => scrollToY(0, true),
             scrollToServices: () => this.scrollToSection('servicos', true),
             scrollToContact: () => this.scrollToSection('contato', true),
-            goToContact,
-
-            menuOpen: state.menuOpen ? 'true' : 'false',
-            menuInert: state.menuOpen ? undefined : true,
-            screenInert: state.menuOpen ? true : undefined,
-            openMenu: () => {
-                document.documentElement.removeAttribute('data-x-cta');
-                this.setState({ menuOpen: true });
+            // from a service page: back to the list, then down to the contact section
+            goToContact: () => {
+                this.setState({ view: 'home' });
+                requestAnimationFrame(() => requestAnimationFrame(() => this.scrollToSection('contato', true)));
             },
-            closeMenu: () => this.setState({ menuOpen: false }),
-            closeMenuOnEscape: (event) => {
-                if (event.key === 'Escape') {
-                    this.setState({ menuOpen: false });
-                }
-            },
-            menuLinks: [
-                { label: 'Início', open: closeMenuThen(() => location.assign('/')) },
-                { label: 'Sobre', open: closeMenuThen(() => location.assign('/#foundations')) },
-                {
-                    label: 'Serviços',
-                    current: 'page',
-                    open: closeMenuThen(onList(() => this.scrollToSection('servicos', true))),
-                },
-                { label: 'Comunidade', open: closeMenuThen(() => location.assign('/#community')) },
-                { label: 'Contato', open: goToContact },
-            ].map((link, index) => ({ ...link, index })),
-            menuAreas: areas.map((menuArea, index) => ({
-                shortName: menuArea.shortName,
-                open: closeMenuThen(onList(() => this.showArea(index, { smooth: true }))),
-            })),
         };
     }
 }

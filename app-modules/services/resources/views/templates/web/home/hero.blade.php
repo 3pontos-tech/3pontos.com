@@ -1,5 +1,5 @@
 {{-- Hero: title, calls to action and the marquee of area cards --}}
-<section id="hero" style="position: relative; overflow: hidden; margin-top: -89px; padding: 200px 0 96px">
+<section id="hero" style="position: relative; overflow: hidden; margin-top: calc(-1 * var(--navbar-height)); padding: 200px 0 96px">
 <div aria-hidden="true" style="position: absolute; inset: 0; background-image: linear-gradient(rgba(253,253,253,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(253,253,253,0.06) 1px, transparent 1px); background-size: 72px 72px; -webkit-mask-image: radial-gradient(70% 65% at 50% 25%, #000 0%, transparent 100%); mask-image: radial-gradient(70% 65% at 50% 25%, #000 0%, transparent 100%)"></div>
 <div class="blob" aria-hidden="true" style="width: 760px; height: 760px; left: 50%; top: -340px; margin-left: -380px; background: radial-gradient(closest-side, rgba(253,253,253,0.11), transparent)"></div>
 <div class="spot" aria-hidden="true"></div>

@@ -10,6 +10,9 @@ export const pad = (number) => String(number).padStart(2, '0');
 
 export const countLabel = (count) => count + (count === 1 ? ' serviço' : ' serviços');
 
+/** Height of the main navbar, sticky at the top of the page above the mounted root. */
+export const navbarHeight = () => document.querySelector('.site-navbar')?.offsetHeight ?? 0;
+
 export function scrollToTopInstantly() {
     try {
         window.scrollTo({ top: 0, behavior: 'instant' });

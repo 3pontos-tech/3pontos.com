@@ -7,6 +7,7 @@ import {
     countLabel,
     createRevealer,
     includedItems,
+    navbarHeight,
     oncePerFrame,
     pad,
     prefersReducedMotion,
@@ -18,9 +19,6 @@ import {
 const REVEALED = ['.rv', '.cnt', '.rz', '.fbg', '.stg', '.pvz', '.bl', '.kl', '.lnd'];
 
 const ROW_COLORS = { on: '#fdfdfd', off: 'rgba(253,253,253,0.14)', dim: '#a9a9aa', inverse: '#09090a' };
-
-/** Height of the header once it shrinks on scroll. */
-const COMPACT_HEADER_HEIGHT = 72;
 
 function animateIn(selector, { y = 16, duration = 550, stagger = 60 } = {}) {
     if (prefersReducedMotion) {
@@ -62,7 +60,7 @@ export class WebPage extends Component {
     }
 
     /**
-     * Sections pinned below the header while they fit the viewport: scrolling through one moves through its tabs
+     * Sections pinned below the navbar while they fit the viewport: scrolling through one moves through its tabs
      * (the steps, then the areas). `suffix` names its CSS custom properties (--ph, --ph2...).
      */
     get pinnedSections() {
@@ -99,7 +97,6 @@ export class WebPage extends Component {
             root.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
             root.style.setProperty('--hy', Math.min(y, 1400).toFixed(0));
             this.syncPinnedSections();
-            root.toggleAttribute('data-x-sc', y > 12);
             root.toggleAttribute('data-x-far', y > 900);
         });
         addEventListener('scroll', onScroll, { passive: true });
@@ -157,7 +154,7 @@ export class WebPage extends Component {
     }
 
     /**
-     * The tabs and the panel pin right below the header, always at full scale. The height is computed once for the
+     * The tabs and the panel pin right below the navbar, always at full scale. The height is computed once for the
      * tallest content and stays fixed, so switching tabs never changes the page height. When the section does not
      * fit the viewport (or the viewport is 980px wide or narrower) it stays in the flow and the tabs work on click.
      */
@@ -165,7 +162,6 @@ export class WebPage extends Component {
         const section = document.getElementById(id);
         const box = section?.querySelector('.pinbox');
         const pin = box?.querySelector('.pin-in');
-        const header = document.querySelector('.hd');
 
         if (!pin) {
             return;
@@ -180,9 +176,8 @@ export class WebPage extends Component {
                 ? this.measureCatalog(panel, panelRect.top - tablistRect.top)
                 : this.measureSteps(panelRect.bottom - tablistRect.top);
 
-        // the header shrinks on scroll: while the section is pinned it is already compact
         const margin = innerHeight < 820 ? 16 : 28;
-        const top = Math.min(header ? header.offsetHeight : COMPACT_HEADER_HEIGHT, COMPACT_HEADER_HEIGHT) + margin;
+        const top = navbarHeight() + margin;
         const available = innerHeight - top - margin;
         const pinned = innerWidth > 980 && lean <= available;
         const tight = pinned && full > available;
@@ -465,11 +460,6 @@ export class WebPage extends Component {
         return {
             isHome: state.view === 'home',
             isDetail: state.view === 'detail',
-            goHome: () => {
-                this.setState({ view: 'home', paused: false });
-                scrollToTopInstantly();
-            },
-
             marquee,
             marqueeClass: state.paused ? 'pz' : '',
 

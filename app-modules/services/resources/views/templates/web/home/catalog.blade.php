@@ -1,4 +1,4 @@
-{{-- Services by area: the title scrolls with the page, the tabs and the panel pin right below the header --}}
+{{-- Services by area: the title scrolls with the page, the tabs and the panel pin right below the navbar --}}
 <section id="servicos" class="sec" style="position: relative; padding-bottom: 72px">
 <div class="fbg" aria-hidden="true"></div>
 <div class="wrap" style="position: relative">
