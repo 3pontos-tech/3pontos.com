@@ -78,6 +78,9 @@ final class GuestPanelProvider extends PanelProvider
                 NavigationItem::make('Contato')
                     ->url('#contact')
                     ->sort(6),
+                NavigationItem::make('Serviços')
+                    ->url('/servicos')
+                    ->sort(7),
             ])
             ->viteTheme('app-modules/he4rt/resources/css/themes/3pontos/theme.css')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

@@ -1,0 +1,335 @@
+/*
+ * Main site navbar: the top bar of the home page (Filament guest panel with the 3pontos theme), rebuilt with
+ * its own classes so the page does not load the panel theme. Values measured on the home page.
+ *
+ * Breakpoints, as on the home page:
+ * - below 768px: menu button only, the GitHub link lives in the drawer;
+ * - 768px to 1023px: menu button and GitHub link;
+ * - 1024px and up: logo, links and GitHub link; no drawer.
+ */
+:root {
+    --navbar-height: 64px;
+}
+
+@media (min-width: 768px) {
+    :root {
+        --navbar-height: 78px;
+    }
+}
+
+.site-navbar,
+.site-navbar *,
+.site-navbar__drawer,
+.site-navbar__drawer *,
+.site-navbar__overlay {
+    box-sizing: border-box;
+}
+
+.site-navbar,
+.site-navbar__drawer {
+    color: #fff;
+    font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.site-navbar ul,
+.site-navbar__drawer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.site-navbar a,
+.site-navbar a:hover,
+.site-navbar__drawer a,
+.site-navbar__drawer a:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* bar */
+.site-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 16px 48px;
+    background: #09090a;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.site-navbar__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: -6px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: oklch(55.2% 0.002 286.35);
+    cursor: pointer;
+}
+
+.site-navbar__toggle:hover {
+    color: oklch(70.5% 0.015 286.067);
+}
+
+.site-navbar__toggle svg {
+    width: 24px;
+    height: 24px;
+}
+
+.site-navbar__toggle .site-navbar__close-icon,
+[data-navbar-open] .site-navbar__toggle .site-navbar__open-icon {
+    display: none;
+}
+
+[data-navbar-open] .site-navbar__toggle .site-navbar__close-icon {
+    display: block;
+}
+
+/* the logo image is taller than its 24px box, as on the home page */
+.site-navbar__logo {
+    display: block;
+    flex: none;
+    height: 24px;
+    margin-left: 12px;
+}
+
+.site-navbar__logo img {
+    display: block;
+    width: 134px;
+    height: auto;
+}
+
+.site-navbar > .site-navbar__logo,
+.site-navbar > .site-navbar__links {
+    display: none;
+}
+
+.site-navbar__links {
+    margin: 0 auto;
+}
+
+.site-navbar__links ul {
+    display: flex;
+    align-items: center;
+    gap: 4px 16px;
+}
+
+/* links: the bar slides in under the label on hover; the current page has a light background */
+.site-navbar__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+.site-navbar__link span {
+    color: #fdfdfd;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+}
+
+.site-navbar__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 2px;
+    background: #4f4f4f;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-navbar__link:hover::after {
+    transform: scaleX(1);
+}
+
+.site-navbar__link[aria-current] {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.site-navbar__link:hover {
+    background: transparent;
+}
+
+/* GitHub link (outline button) */
+.site-navbar__github {
+    position: relative;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid #2c2c2d;
+    border-radius: 8px;
+    background: transparent;
+    color: #fdfdfd;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-navbar a.site-navbar__github,
+.site-navbar__drawer a.site-navbar__github {
+    color: #fdfdfd;
+}
+
+.site-navbar__github:hover {
+    border-color: #4f4f4f;
+    background: rgba(79, 79, 79, 0.1);
+    transform: scale(1.02);
+}
+
+.site-navbar__github:active {
+    transform: scale(0.95);
+}
+
+.site-navbar__github svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-navbar__github:hover svg {
+    transform: translateX(2px);
+}
+
+/* drawer, below 1024px; navbar.js sets data-navbar-open on <html> while it is open */
+.site-navbar__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(9, 9, 11, 0.75);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.5s,
+        visibility 0s 0.5s;
+}
+
+.site-navbar__drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: 320px;
+    height: 100vh;
+    height: 100dvh;
+    background: oklch(16.9% 0.002 286.177);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+        transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+        visibility 0s 0.15s;
+}
+
+[data-navbar-open] .site-navbar__overlay {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.5s;
+}
+
+[data-navbar-open] .site-navbar__drawer {
+    transform: none;
+    visibility: visible;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 20px 25px -5px rgba(0, 0, 0, 0.1),
+        0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-navbar__drawer-header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 64px;
+    padding: 0 16px;
+}
+
+.site-navbar__drawer-nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 28px;
+    padding: 32px 24px;
+    overflow-y: auto;
+}
+
+.site-navbar__drawer-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 -8px;
+}
+
+.site-navbar__drawer .site-navbar__link {
+    padding: 8px;
+}
+
+.site-navbar__drawer .site-navbar__github {
+    display: flex;
+    width: 100%;
+    margin-top: auto;
+}
+
+@media (min-width: 640px) {
+    .site-navbar__drawer .site-navbar__github {
+        align-self: center;
+        width: auto;
+    }
+}
+
+@media (min-width: 768px) {
+    .site-navbar > .site-navbar__github {
+        display: inline-flex;
+    }
+
+    .site-navbar__drawer .site-navbar__github {
+        display: none;
+    }
+}
+
+@media (min-width: 1024px) {
+    .site-navbar__toggle,
+    .site-navbar__overlay,
+    .site-navbar__drawer {
+        display: none;
+    }
+
+    .site-navbar > .site-navbar__logo {
+        display: block;
+    }
+
+    .site-navbar > .site-navbar__links {
+        display: block;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-navbar__overlay,
+    .site-navbar__drawer,
+    .site-navbar__link::after,
+    .site-navbar__github,
+    .site-navbar__github svg {
+        transition: none !important;
+    }
+}
