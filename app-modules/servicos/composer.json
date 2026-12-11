@@ -1,0 +1,22 @@
+{
+    "name": "3pontos/servicos",
+    "description": "Página de serviços da 3Pontos, organizada por área",
+    "type": "library",
+    "version": "1.0",
+    "license": "proprietary",
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "TresPontosTech\\Servicos\\": "src/",
+            "TresPontosTech\\Servicos\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "extra": {
+        "laravel": {
+            "providers": [
+                "TresPontosTech\\Servicos\\Providers\\ServicosServiceProvider"
+            ]
+        }
+    }
+}
