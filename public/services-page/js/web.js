@@ -399,7 +399,7 @@ export class WebPage extends Component {
 
         const serviceItems = services.map((service, index) => ({
             ...service,
-            label: catalog.areaOf(service).tab,
+            label: catalog.areaOf(service).shortName,
             open: () => openService(index),
         }));
 
@@ -413,7 +413,7 @@ export class WebPage extends Component {
 
         const stepTabs = steps.map((step, index) => ({
             ...step,
-            meta: step.dur ? step.n + ' · ' + step.dur : step.n,
+            meta: step.duration ? step.number + ' · ' + step.duration : step.number,
             selected: index === state.step,
             tabIndex: index === state.step ? 0 : -1,
             select: () => selectStep(index),
@@ -435,7 +435,7 @@ export class WebPage extends Component {
         }));
 
         // the services of the current area; hovering or focusing one shows it in the preview
-        const inArea = serviceItems.filter((service) => service.cat === currentArea.id);
+        const inArea = serviceItems.filter((service) => service.areaId === currentArea.id);
         const previewIndex = Math.min(state.previewIndex, inArea.length - 1);
         const rows = inArea.map((service, index) => {
             const previewed = index === previewIndex;
@@ -493,7 +493,7 @@ export class WebPage extends Component {
             rows,
             preview: {
                 ...previewed,
-                tags: previewed.inc.slice(0, 3),
+                tags: previewed.included.slice(0, 3),
                 position: pad(previewIndex + 1),
                 total: pad(inArea.length),
             },

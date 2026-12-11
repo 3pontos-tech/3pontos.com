@@ -70,8 +70,8 @@ export function createRevealer(selectors) {
 
 /** The catalog the server embeds in the page, with the lookups both pages need. */
 export function createCatalog({ areas, services, steps, faq }) {
-    const areaOf = (service) => areas.find((area) => area.id === service.cat);
-    const servicesIn = (area) => services.filter((service) => service.cat === area.id);
+    const areaOf = (service) => areas.find((area) => area.id === service.areaId);
+    const servicesIn = (area) => services.filter((service) => service.areaId === area.id);
 
     return {
         areas,
@@ -81,17 +81,18 @@ export function createCatalog({ areas, services, steps, faq }) {
         areaOf,
         servicesIn,
         areaIndexOf: (service) => Math.max(0, areas.indexOf(areaOf(service))),
-        positionInArea: (service) => Math.max(0, services.filter((item) => item.cat === service.cat).indexOf(service)),
+        positionInArea: (service) =>
+            Math.max(0, services.filter((item) => item.areaId === service.areaId).indexOf(service)),
     };
 }
 
 /** Card of an area in the hero (marquee on desktop, carousel on mobile). */
 export function areaCard(area, catalog, open) {
     return {
-        number: 'Área ' + area.n,
+        number: 'Área ' + area.number,
         label: countLabel(catalog.servicesIn(area).length),
-        title: area.tab,
-        summary: area.sum,
+        title: area.shortName,
+        summary: area.summary,
         color: area.color,
         cta: 'Ver serviços',
         ariaLabel: 'Ver serviços de ' + area.name,
@@ -103,11 +104,11 @@ export function areaCard(area, catalog, open) {
 export function relatedServices(items, openIndex, catalog) {
     const open = catalog.services[openIndex];
     const others = items.filter((_, index) => index !== openIndex);
-    const sameArea = others.filter((item) => item.cat === open.cat);
+    const sameArea = others.filter((item) => item.areaId === open.areaId);
 
     return {
-        items: [...sameArea, ...others.filter((item) => item.cat !== open.cat)],
-        title: sameArea.length ? 'Mais em ' + catalog.areaOf(open).tab : 'Outros serviços',
+        items: [...sameArea, ...others.filter((item) => item.areaId !== open.areaId)],
+        title: sameArea.length ? 'Mais em ' + catalog.areaOf(open).shortName : 'Outros serviços',
     };
 }
 
@@ -117,4 +118,4 @@ export const withDelays = (items, delayStep) =>
 
 /** What the open service includes, numbered. */
 export const includedItems = (service, delayStep) =>
-    withDelays(service.inc, delayStep).map((item, index) => ({ ...item, number: pad(index + 1) }));
+    withDelays(service.included, delayStep).map((item, index) => ({ ...item, number: pad(index + 1) }));

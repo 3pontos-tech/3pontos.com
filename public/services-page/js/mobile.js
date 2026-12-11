@@ -264,7 +264,7 @@ export class MobilePage extends Component {
         const serviceItems = services.map((service, index) => ({
             ...service,
             serviceIndex: index,
-            label: catalog.areaOf(service).tab,
+            label: catalog.areaOf(service).shortName,
             open: () => openService(index),
         }));
 
@@ -298,14 +298,12 @@ export class MobilePage extends Component {
                 width: current ? '24px' : '8px',
                 background: current ? '#fdfdfd' : '#4b4b4c',
                 current: current ? 'true' : 'false',
-                ariaLabel: 'Área ' + area.n + ': ' + area.tab,
+                ariaLabel: 'Área ' + area.number + ': ' + area.shortName,
                 select: () =>
-                    document
-                        .getElementById('car')
-                        ?.scrollTo({
-                            left: index * CAROUSEL_STRIDE,
-                            behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                        }),
+                    document.getElementById('car')?.scrollTo({
+                        left: index * CAROUSEL_STRIDE,
+                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                    }),
             };
         });
 
@@ -313,7 +311,7 @@ export class MobilePage extends Component {
             const selected = index === state.areaIndex;
 
             return {
-                tab: area.tab,
+                label: area.shortName,
                 pressed: selected ? 'true' : 'false',
                 select: () => this.showArea(index, { onlyIfPast: true }),
                 background: selected ? '#fdfdfd' : 'rgba(9,9,10,0.35)',
@@ -327,15 +325,15 @@ export class MobilePage extends Component {
         const selectedArea = {
             id: area.id,
             headingId: area.id + '-t',
-            n: area.n,
+            number: area.number,
             name: area.name,
             intro: area.intro,
             countLabel: countLabel(catalog.servicesIn(area).length),
             rows: serviceItems
-                .filter((service) => service.cat === area.id)
+                .filter((service) => service.areaId === area.id)
                 .map((service, index) => ({ ...service, index, position: pad(index + 1) })),
             hasNext: Boolean(nextArea),
-            nextLabel: nextArea ? nextArea.tab : '',
+            nextLabel: nextArea ? nextArea.shortName : '',
             openNext: () => this.showArea(state.areaIndex + 1, { smooth: true }),
         };
 
@@ -411,7 +409,7 @@ export class MobilePage extends Component {
                 { label: 'Contato', open: goToContact },
             ].map((link, index) => ({ ...link, index })),
             menuAreas: areas.map((menuArea, index) => ({
-                tab: menuArea.tab,
+                shortName: menuArea.shortName,
                 open: closeMenuThen(onList(() => this.showArea(index, { smooth: true }))),
             })),
         };

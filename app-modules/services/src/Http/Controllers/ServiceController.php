@@ -6,6 +6,7 @@ namespace TresPontosTech\Services\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use TresPontosTech\Services\Catalog;
+use TresPontosTech\Services\Data\ServiceData;
 
 class ServiceController
 {
@@ -29,8 +30,8 @@ class ServiceController
         $service = Catalog::findService($slug) ?? abort(404);
 
         return $this->page(
-            title: $service['title'].self::TITLE_SUFFIX,
-            description: $service['short'],
+            title: $service->title.self::TITLE_SUFFIX,
+            description: $service->summary,
             canonicalUrl: route('services.show', $slug),
             service: $service,
         );
@@ -40,10 +41,8 @@ class ServiceController
      * Both routes render the same page: the script opens the requested view (list or service) and
      * switches between them without reloading. $service only drives the SEO tags and the plain HTML;
      * the script gets the catalog from $scriptData.
-     *
-     * @param  array<string, mixed>|null  $service
      */
-    private function page(string $title, string $description, string $canonicalUrl, ?array $service = null): View
+    private function page(string $title, string $description, string $canonicalUrl, ?ServiceData $service = null): View
     {
         $catalog = [
             'areas' => Catalog::areas(),

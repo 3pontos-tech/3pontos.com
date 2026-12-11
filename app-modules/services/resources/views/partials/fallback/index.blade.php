@@ -2,16 +2,15 @@
 <p>{{ $description }}</p>
 @foreach ($areas as $area)
     <section>
-        <h2>{{ $area['name'] }}</h2>
-        <p>{{ $area['intro'] }}</p>
+        <h2>{{ $area->name }}</h2>
+        <p>{{ $area->intro }}</p>
         <ul>
-            @foreach ($services as $item)
-                @if ($item['cat'] === $area['id'])
-                    <li>
-                        <a href="{{ route('services.show', $item['slug']) }}">{{ $item['title'] }}</a>
-                        : {{ $item['short'] }}
-                    </li>
-                @endif
+            @foreach ($services as $areaService)
+                @continue($areaService->areaId !== $area->id)
+                <li>
+                    <a href="{{ route('services.show', $areaService->slug) }}">{{ $areaService->title }}</a>
+                    <p>{{ $areaService->summary }}</p>
+                </li>
             @endforeach
         </ul>
     </section>
@@ -21,8 +20,8 @@
 <ol>
     @foreach ($steps as $step)
         <li>
-            <strong>{{ $step['t'] }}</strong>
-            : {{ $step['d'] }}
+            <strong>{{ $step->title }}:</strong>
+            {{ $step->description }}
         </li>
     @endforeach
 </ol>

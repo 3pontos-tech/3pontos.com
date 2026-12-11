@@ -14,7 +14,7 @@
 <span class="kick">Ir direto para a área</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="@{{ menuAreas }}" as="area">
-<button class="mc pr" onClick="@{{ area.open }}">@{{ area.tab }}</button>
+<button class="mc pr" onClick="@{{ area.open }}">@{{ area.shortName }}</button>
 </sc-for>
 </div>
 </div>
