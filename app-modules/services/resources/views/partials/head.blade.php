@@ -21,6 +21,11 @@
 />
 <link rel="stylesheet" href="{{ asset('services-page/css/web.css') }}" media="(min-width: 981px)" />
 <link rel="stylesheet" href="{{ asset('services-page/css/mobile.css') }}" media="(max-width: 980px)" />
+<script type="module" src="{{ asset('services-page/js/main.js') }}"></script>
+@foreach (['runtime', 'router', 'shared', 'web', 'mobile'] as $module)
+    <link rel="modulepreload" href="{{ asset("services-page/js/{$module}.js") }}" />
+@endforeach
+
 <style>
     html {
         background: #09090a;

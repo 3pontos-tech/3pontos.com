@@ -16,18 +16,18 @@
 </div></div>
 
 <div class="mqw fu mpx" style="--d: 1050ms; position: relative; margin-top: 96px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)">
-<div class="mq @{{ pz }}" style="display: flex; gap: 28px; width: max-content; padding: 20px 0 28px">
-<sc-for list="@{{ loop }}" as="c">
-<button class="gc" onClick="@{{ c.open }}" aria-hidden="@{{ c.hid }}" tabIndex="@{{ c.tab }}" aria-label="@{{ c.aria }}" style="position: relative; flex: 0 0 280px; height: 380px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(253,253,253,0.1); background: rgba(253,253,253,0.05); padding: 0; cursor: pointer; text-align: left; color: #fdfdfd; font-family: inherit">
-<div class="gw" aria-hidden="true" style="position: absolute; left: -30%; right: -30%; bottom: -40%; height: 85%; background: radial-gradient(50% 50% at 55% 60%, @{{ c.color }} 0%, transparent 72%); filter: blur(20px); opacity: 0.8"></div>
+<div class="mq @{{ marqueeClass }}" style="display: flex; gap: 28px; width: max-content; padding: 20px 0 28px">
+<sc-for list="@{{ marquee }}" as="card">
+<button class="gc" onClick="@{{ card.open }}" aria-hidden="@{{ card.ariaHidden }}" tabIndex="@{{ card.tabIndex }}" aria-label="@{{ card.ariaLabel }}" style="position: relative; flex: 0 0 280px; height: 380px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(253,253,253,0.1); background: rgba(253,253,253,0.05); padding: 0; cursor: pointer; text-align: left; color: #fdfdfd; font-family: inherit">
+<div class="gw" aria-hidden="true" style="position: absolute; left: -30%; right: -30%; bottom: -40%; height: 85%; background: radial-gradient(50% 50% at 55% 60%, @{{ card.color }} 0%, transparent 72%); filter: blur(20px); opacity: 0.8"></div>
 <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(253,253,253,0.08) 0%, rgba(253,253,253,0) 40%)"></div>
 <div style="position: relative; height: 100%; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; justify-content: space-between">
-<span style="font-family: var(--f-m); font-size: 12px; color: rgba(253,253,253,0.75)">@{{ c.num }} — @{{ c.label }}</span>
+<span style="font-family: var(--f-m); font-size: 12px; color: rgba(253,253,253,0.75)">@{{ card.number }} — @{{ card.label }}</span>
 <div style="display: flex; flex-direction: column; gap: 12px">
-<span class="h4" style="font-size: clamp(24px, 2vw, 28px); line-height: 1.08">@{{ c.title }}</span>
-<span style="font-size: 14px; line-height: 1.55; color: rgba(253,253,253,0.78)">@{{ c.short }}</span>
+<span class="h4" style="font-size: clamp(24px, 2vw, 28px); line-height: 1.08">@{{ card.title }}</span>
+<span style="font-size: 14px; line-height: 1.55; color: rgba(253,253,253,0.78)">@{{ card.summary }}</span>
 </div>
-<span class="cta" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; background: rgba(9,9,10,0.55); border: 1px solid rgba(253,253,253,0.2); border-radius: 999px; padding: 9px 15px">@{{ c.cta }} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+<span class="cta" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; background: rgba(9,9,10,0.55); border: 1px solid rgba(253,253,253,0.2); border-radius: 999px; padding: 9px 15px">@{{ card.cta }} <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
 </div>
 </button>
 </sc-for>

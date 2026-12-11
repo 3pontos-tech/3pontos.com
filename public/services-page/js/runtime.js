@@ -1,113 +1,243 @@
-/* Mini runtime: renders a Design Component template (x-dc) outside the canvas. */
-(function () {
-  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, ONE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
-  var inst, tpl, root, busy = false;
+/**
+ * Minimal renderer for the page templates (the <template> elements written in Blade).
+ *
+ * Template syntax:
+ * - {{ path }} in text and attributes: a value of the view model, looked up by dot path.
+ *   When a binding is the whole attribute value, null, undefined and false remove the attribute
+ *   (aria-* attributes keep "false").
+ * - on<event>="{{ path }}": an event listener (onClick, onKeyDown, onScroll...).
+ * - <sc-if value="{{ path }}">: renders its children when the value is truthy.
+ * - <sc-for list="{{ path }}" as="name">: renders its children once per item of the list.
+ *
+ * Every render builds the tree again and morphs it into the mounted root, so the existing nodes,
+ * the open state of <details> and the data-x-* attributes set by the page scripts survive it.
+ */
 
-  function look(p, sc) {
-    p = p.trim();
-    if (p === 'true') return true;
-    if (p === 'false') return false;
-    if (p === 'null') return null;
-    if (/^-?\d+(\.\d+)?$/.test(p)) return +p;
-    if (/^'.*'$/.test(p)) return p.slice(1, -1);
-    var v = sc, ks = p.split('.');
-    for (var i = 0; i < ks.length; i++) { if (v == null) return undefined; v = v[ks[i]]; }
-    return v;
-  }
-  function interp(s, sc) {
-    return s.replace(HOLE, function (m, p) { var v = look(p, sc); return v == null ? '' : String(v); });
-  }
-  function setH(el, type, fn) {
-    el.__h = el.__h || {};
-    el.__h[type] = fn;
-    el.__l = el.__l || {};
-    if (!el.__l[type]) {
-      el.__l[type] = 1;
-      el.addEventListener(type, function (e) { var f = el.__h && el.__h[type]; if (f) f(e); });
-    }
-  }
-  function render(nodes, sc, out) {
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (n.nodeType === 3) { out.push(document.createTextNode(interp(n.nodeValue, sc))); continue; }
-      if (n.nodeType !== 1) continue;
-      var tag = n.localName;
-      if (tag === 'sc-for') {
-        var lm = (n.getAttribute('list') || '').match(ONE);
-        var list = (lm && look(lm[1], sc)) || [];
-        var as = n.getAttribute('as') || 'item';
-        for (var j = 0; j < list.length; j++) {
-          var s2 = Object.create(sc); s2[as] = list[j]; s2.$index = j;
-          render(n.childNodes, s2, out);
+const BINDING = /\{\{\s*([^}]+?)\s*\}\}/g;
+const WHOLE_BINDING = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+
+/** Event handlers of each element, by event type. A type keeps its listener once attached; its handler may be null. */
+const handlersByElement = new WeakMap();
+
+function resolve(path, scope) {
+    let value = scope;
+
+    for (const key of path.split('.')) {
+        if (value == null) {
+            return undefined;
         }
-        continue;
-      }
-      if (tag === 'sc-if') {
-        var vm = (n.getAttribute('value') || '').match(ONE);
-        if (vm && look(vm[1], sc)) render(n.childNodes, sc, out);
-        continue;
-      }
-      var el = n.cloneNode(false), attrs = Array.prototype.slice.call(n.attributes);
-      for (var k = 0; k < attrs.length; k++) {
-        var name = attrs[k].name, val = attrs[k].value, m = val.match(ONE);
-        if (name.indexOf('hint-') === 0) { el.removeAttribute(name); continue; }
-        if (name.indexOf('on') === 0) {
-          el.removeAttribute(name);
-          if (m) { var f = look(m[1], sc); if (typeof f === 'function') setH(el, name.slice(2), f); }
-          continue;
+
+        value = value[key];
+    }
+
+    return value;
+}
+
+function resolveWhole(binding, scope) {
+    const match = binding?.match(WHOLE_BINDING);
+
+    return match ? resolve(match[1], scope) : undefined;
+}
+
+function interpolate(text, scope) {
+    return text.replace(BINDING, (_, path) => {
+        const value = resolve(path, scope);
+
+        return value == null ? '' : String(value);
+    });
+}
+
+function listen(element, type, handler) {
+    let handlers = handlersByElement.get(element);
+
+    if (!handlers) {
+        handlers = new Map();
+        handlersByElement.set(element, handlers);
+    }
+
+    if (!handlers.has(type)) {
+        element.addEventListener(type, (event) => handlers.get(type)?.(event));
+    }
+
+    handlers.set(type, handler);
+}
+
+function bindAttributes(element, scope) {
+    for (const { name, value } of [...element.attributes]) {
+        if (name.startsWith('on')) {
+            element.removeAttribute(name);
+            const handler = resolveWhole(value, scope);
+
+            if (typeof handler === 'function') {
+                listen(element, name.slice(2), handler);
+            }
+
+            continue;
         }
-        if (m) {
-          var v = look(m[1], sc);
-          if (v === undefined || v === null || (v === false && name.indexOf('aria-') !== 0)) el.removeAttribute(name);
-          else el.setAttribute(name, String(v));
-        } else if (val.indexOf('{{') >= 0) el.setAttribute(name, interp(val, sc));
-      }
-      var kids = [];
-      render(n.childNodes, sc, kids);
-      for (var q = 0; q < kids.length; q++) el.appendChild(kids[q]);
-      out.push(el);
+
+        if (WHOLE_BINDING.test(value)) {
+            const resolved = resolveWhole(value, scope);
+            const omitted = resolved == null || (resolved === false && !name.startsWith('aria-'));
+
+            if (omitted) {
+                element.removeAttribute(name);
+            } else {
+                element.setAttribute(name, String(resolved));
+            }
+        } else if (value.includes('{{')) {
+            element.setAttribute(name, interpolate(value, scope));
+        }
     }
-  }
-  function morph(o, n) {
-    var nk = Array.prototype.slice.call(n.childNodes), ok = Array.prototype.slice.call(o.childNodes);
-    for (var i = 0; i < nk.length; i++) {
-      var nc = nk[i], oc = ok[i];
-      if (!oc) { o.appendChild(nc); continue; }
-      if (oc.nodeType !== nc.nodeType || (oc.nodeType === 1 && oc.localName !== nc.localName)) { o.replaceChild(nc, oc); continue; }
-      if (oc.nodeType === 3) { if (oc.nodeValue !== nc.nodeValue) oc.nodeValue = nc.nodeValue; continue; }
-      if (oc.nodeType !== 1) continue;
-      var oa = Array.prototype.slice.call(oc.attributes);
-      for (var a = 0; a < oa.length; a++) if (oa[a].name !== 'open' && oa[a].name.indexOf('data-x-') !== 0 && !nc.hasAttribute(oa[a].name)) oc.removeAttribute(oa[a].name);
-      var na = Array.prototype.slice.call(nc.attributes);
-      for (var b = 0; b < na.length; b++) if (oc.getAttribute(na[b].name) !== na[b].value) oc.setAttribute(na[b].name, na[b].value);
-      oc.__h = {};
-      if (nc.__h) for (var t in nc.__h) setH(oc, t, nc.__h[t]);
-      morph(oc, nc);
+}
+
+function renderNodes(nodes, scope, output) {
+    for (const node of nodes) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            output.push(document.createTextNode(interpolate(node.nodeValue, scope)));
+
+            continue;
+        }
+
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+            continue;
+        }
+
+        if (node.localName === 'sc-for') {
+            const name = node.getAttribute('as');
+
+            for (const item of resolveWhole(node.getAttribute('list'), scope) ?? []) {
+                const itemScope = Object.create(scope);
+                itemScope[name] = item;
+                renderNodes(node.childNodes, itemScope, output);
+            }
+
+            continue;
+        }
+
+        if (node.localName === 'sc-if') {
+            if (resolveWhole(node.getAttribute('value'), scope)) {
+                renderNodes(node.childNodes, scope, output);
+            }
+
+            continue;
+        }
+
+        const element = node.cloneNode(false);
+        bindAttributes(element, scope);
+
+        const children = [];
+        renderNodes(node.childNodes, scope, children);
+        element.append(...children);
+        output.push(element);
     }
-    while (o.childNodes.length > nk.length) o.removeChild(o.lastChild);
-  }
-  function rerender() {
-    if (busy) return; busy = true;
-    try {
-      var out = [];
-      render(tpl.content.childNodes, inst.renderVals(), out);
-      var box = document.createElement('x-dc');
-      for (var i = 0; i < out.length; i++) box.appendChild(out[i]);
-      morph(root, box);
-    } finally { busy = false; }
-  }
-  window.DCLogic = function DCLogic(props) { this.props = props || {}; this.state = {}; };
-  DCLogic.prototype.setState = function (p) {
-    var prev = this.state;
-    this.state = Object.assign({}, prev, typeof p === 'function' ? p(prev, this.props) : p);
-    rerender();
-    if (this.componentDidUpdate) this.componentDidUpdate(this.props, prev);
-  };
-  DCLogic.prototype.forceUpdate = function () { rerender(); };
-  window.mountDC = function (C) {
-    tpl = document.getElementById('tpl'); root = document.getElementById('root');
-    inst = new C({}); if (!inst.state) inst.state = {};
-    rerender();
-    if (inst.componentDidMount) inst.componentDidMount();
-  };
-})();
+}
+
+const isPreserved = (attribute) => attribute === 'open' || attribute.startsWith('data-x-');
+
+/** Turns the children of `current` into those of `next`, reusing the nodes that match by position. */
+function morph(current, next) {
+    const nextChildren = [...next.childNodes];
+    const currentChildren = [...current.childNodes];
+
+    nextChildren.forEach((nextChild, index) => {
+        const currentChild = currentChildren[index];
+
+        if (!currentChild) {
+            current.appendChild(nextChild);
+
+            return;
+        }
+
+        const sameKind =
+            currentChild.nodeType === nextChild.nodeType &&
+            (currentChild.nodeType !== Node.ELEMENT_NODE || currentChild.localName === nextChild.localName);
+
+        if (!sameKind) {
+            current.replaceChild(nextChild, currentChild);
+
+            return;
+        }
+
+        if (currentChild.nodeType === Node.TEXT_NODE) {
+            if (currentChild.nodeValue !== nextChild.nodeValue) {
+                currentChild.nodeValue = nextChild.nodeValue;
+            }
+
+            return;
+        }
+
+        if (currentChild.nodeType !== Node.ELEMENT_NODE) {
+            return;
+        }
+
+        for (const { name } of [...currentChild.attributes]) {
+            if (!isPreserved(name) && !nextChild.hasAttribute(name)) {
+                currentChild.removeAttribute(name);
+            }
+        }
+
+        for (const { name, value } of [...nextChild.attributes]) {
+            if (currentChild.getAttribute(name) !== value) {
+                currentChild.setAttribute(name, value);
+            }
+        }
+
+        const currentHandlers = handlersByElement.get(currentChild);
+        currentHandlers?.forEach((_, type) => currentHandlers.set(type, null));
+        handlersByElement.get(nextChild)?.forEach((handler, type) => listen(currentChild, type, handler));
+
+        morph(currentChild, nextChild);
+    });
+
+    while (current.childNodes.length > nextChildren.length) {
+        current.removeChild(current.lastChild);
+    }
+}
+
+/**
+ * Base class of the pages. Subclasses implement viewModel(), the values the template binds to,
+ * and may implement mounted() and updated(previousState).
+ */
+export class Component {
+    #template = null;
+    #root = null;
+    #rendering = false;
+
+    constructor(props) {
+        this.props = props;
+        this.state = {};
+    }
+
+    setState(changes) {
+        const previousState = this.state;
+        this.state = { ...previousState, ...changes };
+        this.#render();
+        this.updated?.(previousState);
+    }
+
+    mount(template, root) {
+        this.#template = template;
+        this.#root = root;
+        this.#render();
+        this.mounted?.();
+    }
+
+    #render() {
+        if (this.#rendering) {
+            return;
+        }
+
+        this.#rendering = true;
+
+        try {
+            const output = [];
+            renderNodes(this.#template.content.childNodes, this.viewModel(), output);
+
+            const next = document.createElement('div');
+            next.append(...output);
+            morph(this.#root, next);
+        } finally {
+            this.#rendering = false;
+        }
+    }
+}

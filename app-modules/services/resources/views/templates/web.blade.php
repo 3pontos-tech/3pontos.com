@@ -31,5 +31,5 @@
 
 @include('services::templates.web.contact')
 
-<button class="tt" onClick="@{{ toTop }}" aria-label="Voltar ao topo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<button class="tt" onClick="@{{ scrollToTop }}" aria-label="Voltar ao topo"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 </div>

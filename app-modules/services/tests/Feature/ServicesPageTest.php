@@ -107,6 +107,21 @@ it('ships every static file the page references', function (): void {
     expect(public_path('services-page/fonts/LD_Proxy_Mono-Regular.ttf'))->toBeFile();
 });
 
+it('embeds the catalog and the routes for the script', function (): void {
+    $html = (string) $this->get(MAIN_HOST.'/servicos/ponte')->getContent();
+
+    preg_match('#<script type="application/json" id="services-page-data">(.*?)</script>#s', $html, $matches);
+    $data = json_decode($matches[1] ?? '', true, flags: JSON_THROW_ON_ERROR);
+
+    expect($data['services'])->toBe(Catalog::services())
+        ->and($data['areas'])->toBe(Catalog::areas())
+        ->and($data['routes'])->toBe([
+            'basePath' => '/servicos',
+            'indexTitle' => 'Serviços | 3 Pontos',
+            'titleSuffix' => ' | 3 Pontos',
+        ]);
+});
+
 it('links the main home navbar to the services page', function (): void {
     $items = collect(Filament::getPanel('guest')->getNavigationItems());
 
