@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cc0b959b19883a70349c626299440bb2",
+    "content-hash": "3bae083a4a75710a77ad7401db0184bc",
     "packages": [
         {
             "name": "3pontos/consultoria",
@@ -68,25 +68,25 @@
             }
         },
         {
-            "name": "3pontos/servicos",
+            "name": "3pontos/services",
             "version": "1.0",
             "dist": {
                 "type": "path",
-                "url": "app-modules/servicos",
-                "reference": "7cde3fb3b23eb8cdbe1041eeb34c6948861fd23d"
+                "url": "app-modules/services",
+                "reference": "b1bb29b9089394e8f61522061433bc4827a701fd"
             },
             "type": "library",
             "extra": {
                 "laravel": {
                     "providers": [
-                        "TresPontosTech\\Servicos\\Providers\\ServicosServiceProvider"
+                        "TresPontosTech\\Services\\Providers\\ServicesServiceProvider"
                     ]
                 }
             },
             "autoload": {
                 "psr-4": {
-                    "TresPontosTech\\Servicos\\": "src/",
-                    "TresPontosTech\\Servicos\\Tests\\": "tests/"
+                    "TresPontosTech\\Services\\": "src/",
+                    "TresPontosTech\\Services\\Tests\\": "tests/"
                 }
             },
             "license": [

@@ -10,4 +10,4 @@ storage/
 
 # páginas portadas do protótipo da consultoria: o prettier reformataria o HTML e mexeria no visual
 app-modules/consultoria/resources/views/
-app-modules/servicos/resources/views/partials/
+app-modules/services/resources/views/partials/

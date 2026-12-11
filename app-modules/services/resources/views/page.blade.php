@@ -3,17 +3,17 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{{ $titulo }}</title>
-        <meta name="description" content="{{ $descricao }}" />
+        <title>{{ $title }}</title>
+        <meta name="description" content="{{ $description }}" />
         <meta name="robots" content="index, follow" />
         <meta name="theme-color" content="#09090a" />
-        <link rel="canonical" href="{{ $url }}" />
+        <link rel="canonical" href="{{ $canonicalUrl }}" />
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="pt_BR" />
         <meta property="og:site_name" content="3 Pontos" />
-        <meta property="og:title" content="{{ $titulo }}" />
-        <meta property="og:description" content="{{ $descricao }}" />
-        <meta property="og:url" content="{{ $url }}" />
+        <meta property="og:title" content="{{ $title }}" />
+        <meta property="og:description" content="{{ $description }}" />
+        <meta property="og:url" content="{{ $canonicalUrl }}" />
         <meta property="og:image" content="{{ asset('images/seo.png') }}" />
         <meta name="twitter:card" content="summary_large_image" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,8 +22,8 @@
             href="https://fonts.googleapis.com/css2?family=Tektur:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="{{ asset('lp-servicos/css/web.css') }}" media="(min-width: 981px)" />
-        <link rel="stylesheet" href="{{ asset('lp-servicos/css/mobile.css') }}" media="(max-width: 980px)" />
+        <link rel="stylesheet" href="{{ asset('services-page/css/web.css') }}" media="(min-width: 981px)" />
+        <link rel="stylesheet" href="{{ asset('services-page/css/mobile.css') }}" media="(max-width: 980px)" />
         <style>
             html {
                 background: #09090a;
@@ -42,21 +42,21 @@
         {!! '<x' . '-dc id="root">' !!}
         {{-- Versão em HTML puro: serve a quem não roda JavaScript e aos buscadores. O script a substitui pela página animada. --}}
         <div class="ssr">
-            @if ($servico)
-                <nav aria-label="Você está em"><a href="{{ $base }}">Serviços</a></nav>
-                <h1>{{ $servico['title'] }}</h1>
-                <p>{{ $servico['desc'] }}</p>
+            @if ($service)
+                <nav aria-label="Você está em"><a href="{{ $indexUrl }}">Serviços</a></nav>
+                <h1>{{ $service['title'] }}</h1>
+                <p>{{ $service['desc'] }}</p>
                 <dl>
                     <dt>Modelo de contratação</dt>
-                    <dd>{{ $servico['model'] }}</dd>
+                    <dd>{{ $service['model'] }}</dd>
                     <dt>Para quem</dt>
-                    <dd>{{ $servico['who'] }}</dd>
+                    <dd>{{ $service['who'] }}</dd>
                     <dt>Você recebe</dt>
-                    <dd>{{ $servico['deliver'] }}</dd>
+                    <dd>{{ $service['deliver'] }}</dd>
                 </dl>
-                <h2>{{ $servico['goal'] }}</h2>
+                <h2>{{ $service['goal'] }}</h2>
                 <ul>
-                    @foreach ($servico['inc'] as $item)
+                    @foreach ($service['inc'] as $item)
                         <li>
                             <strong>{{ $item['t'] }}</strong>
                             : {{ $item['d'] }}
@@ -65,16 +65,16 @@
                 </ul>
             @else
                 <h1>Do edital ao código: soluções para sua empresa crescer</h1>
-                <p>{{ $descricao }}</p>
+                <p>{{ $description }}</p>
                 @foreach ($areas as $area)
                     <section>
                         <h2>{{ $area['name'] }}</h2>
                         <p>{{ $area['intro'] }}</p>
                         <ul>
-                            @foreach ($servicos as $item)
+                            @foreach ($services as $item)
                                 @if ($item['cat'] === $area['id'])
                                     <li>
-                                        <a href="{{ route('servicos.show', $item['slug']) }}">{{ $item['title'] }}</a>
+                                        <a href="{{ route('services.show', $item['slug']) }}">{{ $item['title'] }}</a>
                                         : {{ $item['short'] }}
                                     </li>
                                 @endif
@@ -85,10 +85,10 @@
 
                 <h2>Como funciona</h2>
                 <ol>
-                    @foreach ($etapas as $etapa)
+                    @foreach ($steps as $step)
                         <li>
-                            <strong>{{ $etapa['t'] }}</strong>
-                            : {{ $etapa['d'] }}
+                            <strong>{{ $step['t'] }}</strong>
+                            : {{ $step['d'] }}
                         </li>
                     @endforeach
                 </ol>
@@ -104,15 +104,15 @@
         </div>
         {!! '</x' . '-dc>' !!}
 
-        <template id="tpl-w">@include('servicos::partials.template-web')</template>
-        <template id="tpl-m">@include('servicos::partials.template-mobile')</template>
+        <template id="tpl-w">@include('services::partials.template-web')</template>
+        <template id="tpl-m">@include('services::partials.template-mobile')</template>
 
         <script>
             window.CATS = {{ Illuminate\Support\Js::from($areas) }};
-            window.SERVICES = {{ Illuminate\Support\Js::from($servicos) }};
-            window.ETAPAS = {{ Illuminate\Support\Js::from($etapas) }};
+            window.SERVICES = {{ Illuminate\Support\Js::from($services) }};
+            window.ETAPAS = {{ Illuminate\Support\Js::from($steps) }};
             window.FAQ = {{ Illuminate\Support\Js::from($faq) }};
-            window.SERVICOS_TITULO_HOME = {{ Illuminate\Support\Js::from($tituloHome) }};
+            window.SERVICOS_TITULO_HOME = {{ Illuminate\Support\Js::from($indexTitle) }};
             (function () {
                 var consulta = matchMedia('(max-width: 980px)');
                 var mobile = consulta.matches;
@@ -122,11 +122,11 @@
                     location.reload();
                 });
                 var js = {
-                    rota: {{ Illuminate\Support\Js::from(asset('lp-servicos/js/rota.js')) }},
-                    runtime: {{ Illuminate\Support\Js::from(asset('lp-servicos/js/runtime.js')) }},
+                    rota: {{ Illuminate\Support\Js::from(asset('services-page/js/rota.js')) }},
+                    runtime: {{ Illuminate\Support\Js::from(asset('services-page/js/runtime.js')) }},
                     pagina: mobile
-                        ? {{ Illuminate\Support\Js::from(asset('lp-servicos/js/mobile.js')) }}
-                        : {{ Illuminate\Support\Js::from(asset('lp-servicos/js/web.js')) }},
+                        ? {{ Illuminate\Support\Js::from(asset('services-page/js/mobile.js')) }}
+                        : {{ Illuminate\Support\Js::from(asset('services-page/js/web.js')) }},
                 };
                 document.write(
                     '<script src="' +

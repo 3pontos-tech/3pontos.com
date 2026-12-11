@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace TresPontosTech\Servicos\Data;
+namespace TresPontosTech\Services;
 
 /**
- * Catálogo de serviços da 3 Pontos por área (base: Matriz de Produtos Prateleira 2027).
- * Os textos seguem a planilha "Revisão de copy - LP de Serviços 3 Pontos".
+ * 3 Pontos service catalog, grouped by area (source: "Matriz de Produtos Prateleira 2027").
+ * The copy follows the "Revisão de copy - LP de Serviços 3 Pontos" spreadsheet.
  */
-final class Catalogo
+final class Catalog
 {
     /**
      * @return list<array{id: string, sum: string, n: string, name: string, tab: string, color: string, intro: string}>
@@ -76,7 +76,7 @@ final class Catalogo
     /**
      * @return list<array{slug: string, cat: string, num: string, title: string, color: string, short: string, desc: string, model: string, who: string, deliver: string, goal: string, inc: list<array{t: string, d: string}>}>
      */
-    public static function servicos(): array
+    public static function services(): array
     {
         return [
             [
@@ -551,9 +551,23 @@ final class Catalogo
     }
 
     /**
+     * @return array{slug: string, cat: string, num: string, title: string, color: string, short: string, desc: string, model: string, who: string, deliver: string, goal: string, inc: list<array{t: string, d: string}>}|null
+     */
+    public static function findService(string $slug): ?array
+    {
+        foreach (self::services() as $service) {
+            if ($service['slug'] === $slug) {
+                return $service;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return list<array{n: string, t: string, dur: string, d: string, out: string, items: list<array{x: string}>}>
      */
-    public static function etapas(): array
+    public static function steps(): array
     {
         return [
             [
